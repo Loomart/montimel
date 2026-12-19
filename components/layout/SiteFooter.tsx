@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
-            <Logo className="h-8 w-8" />
+            <Logo className="h-14" />
             <span className="font-display text-xl font-semibold text-white">{site.name}</span>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed">{site.description}</p>
@@ -44,7 +44,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs sm:flex-row sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} {site.name}. Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} {site.legalName}. Todos os direitos reservados.</p>
           <div className="flex gap-4">
             <Link href="/privacidade" className="hover:text-amber-400">
               Privacidade

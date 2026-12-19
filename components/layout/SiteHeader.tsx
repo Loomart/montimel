@@ -16,7 +16,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-amber-900/10 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-          <Logo className="h-8 w-8" />
+          <Logo className="h-11" priority />
           <span className="font-display text-xl font-semibold text-stone-900">{site.name}</span>
         </Link>
 

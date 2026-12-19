@@ -12,7 +12,7 @@ export default function HomePage() {
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-amber-700">{site.tagline}</p>
             <h1 className="mt-3 text-5xl font-semibold leading-[1.05] sm:text-6xl">
-              O mel da região, feito por muitas mãos.
+              O mel do Alto Tâmega, feito por muitas mãos.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-700">{site.description}</p>
             <div className="mt-8 flex flex-wrap gap-3">

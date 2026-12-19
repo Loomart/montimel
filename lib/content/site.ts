@@ -7,14 +7,15 @@
 
 export const site = {
   name: 'Montimel',
-  tagline: 'Cooperativa de apicultores',
+  tagline: 'Cooperativa de Apicultores do Alto Tâmega',
+  legalName: 'Montimel – Cooperativa de Apicultores do Alto Tâmega, CRL',
   description:
-    'A Montimel junta os apicultores da região para recolher, cuidar e enfrascar o seu mel, levando-o do campo à sua mesa com origem garantida.',
+    'A Montimel junta os apicultores do Alto Tâmega para recolher, cuidar e enfrascar o seu mel, levando-o do campo à sua mesa com origem garantida.',
   contact: {
-    email: 'geral@exemplo.pt',
-    phone: '+351 200 000 000',
-    address: ['Rua de Exemplo, 1', '0000-000 Localidade', 'Portugal'],
-    hours: 'Segunda a sexta, das 9h00 às 17h00',
+    email: 'montimelcrl@sapo.pt',
+    phone: '276 346 440',
+    address: ['Av. Dr. Manuel Chaves Sobrinho de Morais, 21', 'Valpaços', 'Portugal'],
+    mapUrl: 'https://maps.app.goo.gl/N17xJ3uXzcUYV36z7',
   },
 }
 
