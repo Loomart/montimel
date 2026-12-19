@@ -1,15 +1,16 @@
-import { createBrowserClient } from '@supabase/ssr'
-import { createServerClient as createServerClientFromSSR } from '@supabase/ssr'
+import { createServerClient } from '@supabase/ssr'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 
 /**
- * Creates a Supabase client for use in Client Components (e.g., forms, hooks).
- * This client uses the anon key and relies on RLS policies.
+ * Cliente Supabase para Server Components, Server Actions e Route Handlers.
+ * Usa a anon key e a sessão do utilizador guardada em cookies, por isso as
+ * políticas RLS aplicam-se sempre.
  */
 export function createClient() {
   const cookieStore = cookies()
 
-  return createServerClientFromSSR(
+  return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -23,8 +24,7 @@ export function createClient() {
               cookieStore.set(name, value, options)
             )
           } catch {
-            // The `setAll` method was called from a Server Component.
-            // This can be ignored if you want to use middleware for session management.
+            // Chamado a partir de um Server Component: o middleware trata de renovar a sessão.
           }
         },
       },
@@ -32,33 +32,21 @@ export function createClient() {
   )
 }
 
-/**
- * Creates a Supabase client specifically for Server Components and Server Actions.
- * In most cases, `createClient` above is sufficient due to cookie sharing,
- * but this ensures explicit server-side context if needed.
- */
-export function createServerClient() {
-  const cookieStore = cookies()
+/** Indica se as variáveis do Supabase estão definidas. */
+export function isSupabaseConfigured() {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  )
+}
 
-  return createServerClientFromSSR(
+/**
+ * Cliente sem sessão para ler dados públicos (por exemplo, produtos ativos).
+ * Não usa cookies, por isso as páginas que o usam podem ser geradas estaticamente.
+ */
+export function createPublicClient() {
+  return createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll()
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            )
-          } catch {
-            // The `setAll` method was called from a Server Component.
-            // This can be ignored if you want to use middleware for session management.
-          }
-        },
-      },
-    }
+    { auth: { persistSession: false } }
   )
 }

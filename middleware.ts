@@ -1,26 +1,16 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { getServerSession } from 'next-auth/next'
-import { authOptions } from './app/api/auth/[...nextauth]/route'
+import { NextResponse, type NextRequest } from 'next/server'
+import { updateSession } from '@/lib/supabase/supabaseMiddlewareHelpers'
 
 export async function middleware(request: NextRequest) {
-  const session = await getServerSession(authOptions)
-
-  // Protect /dashboard route
-  if (request.nextUrl.pathname.startsWith('/dashboard')) {
-    if (!session) {
-      return NextResponse.redirect(new URL('/login', request.url))
-    }
+  // Sem Supabase configurado (ex.: em desenvolvimento só com as páginas públicas),
+  // deixa passar tudo; as páginas protegidas voltam a verificar a sessão.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return NextResponse.next()
   }
-
-  // Redirect logged-in users away from /login
-  if (request.nextUrl.pathname === '/login' && session) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
-  }
-
-  return NextResponse.next()
+  return updateSession(request)
 }
 
 export const config = {
-  matcher: ['/((?!.*\\..*|_next).*)', '/', '/(api|trpc)(.*)'],
+  // Só as rotas que precisam de sessão: as páginas públicas não passam pelo Supabase.
+  matcher: ['/dashboard/:path*', '/login'],
 }

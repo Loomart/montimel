@@ -1,6 +1,8 @@
-# Monti - Plataforma Web Moderna
+# Montimel - Site da cooperativa
 
-Bem-vindo ao Monti, uma plataforma web moderna construída com Next.js 13+, TypeScript e Supabase. Este projeto segue as melhores práticas de desenvolvimento e segurança para garantir um ambiente confiável e escalável.
+Site da Montimel, cooperativa de apicultores: apresenta a cooperativa, o seu propósito e o processo do apicultor ao frasco, com uma montra dos méis. A venda online (pagamento só por MB WAY) vem numa fase posterior.
+
+Os textos do site estão em `lib/content/site.ts` e são provisórios.
 
 ## 🛠️ Características Principais
 - **Next.js 13+**: Com foco em Server Components
@@ -34,7 +36,7 @@ Bem-vindo ao Monti, uma plataforma web moderna construída com Next.js 13+, Type
    yarn install
    ```
 
-3. Configure as variáveis de ambiente (`.env.local`)
+3. Copie `.env.example` para `.env.local` e preencha com os dados do Supabase (sem isto, as páginas públicas funcionam com conteúdo de exemplo)
 
 4. Inicie o servidor de desenvolvimento:
    ```bash
