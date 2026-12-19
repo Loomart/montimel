@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PageHero } from '@/components/layout/PageHero'
-import { PhotoPlaceholder } from '@/components/layout/PhotoPlaceholder'
+import { Photo } from '@/components/layout/Photo'
 import { processSteps } from '@/lib/content/site'
 
 export const metadata: Metadata = { title: 'Do apicultor ao frasco' }
@@ -26,7 +26,7 @@ export default function ProcessPage() {
               </span>
               <h2 className="text-2xl font-semibold">{step.title}</h2>
               <p className="mt-3 max-w-2xl text-lg leading-relaxed text-stone-700">{step.text}</p>
-              <PhotoPlaceholder label={step.title} className="mt-6 aspect-[16/7] w-full" />
+              <Photo src={step.image} alt={step.alt} className="mt-6 aspect-[16/9] w-full" sizes="(min-width: 896px) 768px, 100vw" />
             </li>
           ))}
         </ol>

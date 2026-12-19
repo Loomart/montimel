@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHero } from '@/components/layout/PageHero'
 import { PhotoPlaceholder } from '@/components/layout/PhotoPlaceholder'
+import { Photo } from '@/components/layout/Photo'
 import { createPublicClient, isSupabaseConfigured } from '@/lib/supabase'
 import { sampleHoneys } from '@/lib/content/site'
 
@@ -16,6 +17,7 @@ interface Honey {
   weight: string | null
   price?: number | null
   image_url?: string | null
+  alt?: string
 }
 
 async function getHoneys(): Promise<Honey[]> {
@@ -51,7 +53,14 @@ export default async function HoneysPage() {
         <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {honeys.map((honey) => (
             <li key={honey.name} className="overflow-hidden rounded-2xl border border-amber-900/10 bg-white">
-              {honey.image_url ? (
+              {honey.image_url?.startsWith('/') ? (
+                <Photo
+                  src={honey.image_url}
+                  alt={honey.alt ?? honey.name}
+                  className="aspect-square w-full rounded-none"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                />
+              ) : honey.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={honey.image_url} alt={honey.name} className="aspect-square w-full object-cover" />
               ) : (

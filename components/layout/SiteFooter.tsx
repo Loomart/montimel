@@ -49,6 +49,9 @@ export function SiteFooter() {
             <Link href="/privacidade" className="hover:text-amber-400">
               Privacidade
             </Link>
+            <Link href="/creditos" className="hover:text-amber-400">
+              Créditos
+            </Link>
             <Link href="/login" className="hover:text-amber-400">
               Área de gestão
             </Link>

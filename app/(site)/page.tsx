@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { processSteps, site, values } from '@/lib/content/site'
-import { PhotoPlaceholder } from '@/components/layout/PhotoPlaceholder'
+import { Photo } from '@/components/layout/Photo'
 
 export default function HomePage() {
   return (
@@ -30,7 +30,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <PhotoPlaceholder label="Apicultor junto às colmeias" className="aspect-[4/5] w-full" />
+          <Photo src="/images/apicultor-quadro.jpg" alt="Apicultor a segurar um quadro de favo junto às colmeias" className="aspect-[4/5] w-full" priority />
         </div>
       </section>
 
@@ -80,7 +80,7 @@ export default function HomePage() {
 
       {/* Méis */}
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2">
-        <PhotoPlaceholder label="Frascos de mel da cooperativa" className="aspect-[4/3] w-full" />
+        <Photo src="/images/frasco-favo.jpg" alt="Frasco de mel com uma colher de mel" className="aspect-[4/3] w-full" />
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-amber-700">Os nossos méis</p>
           <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Cada mel conta a paisagem de onde vem</h2>

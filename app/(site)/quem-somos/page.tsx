@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PageHero } from '@/components/layout/PageHero'
-import { PhotoPlaceholder } from '@/components/layout/PhotoPlaceholder'
+import { Photo } from '@/components/layout/Photo'
 import { values } from '@/lib/content/site'
 
 export const metadata: Metadata = { title: 'Quem somos' }
@@ -27,7 +27,7 @@ export default function AboutPage() {
             melhor: cuidar das abelhas.
           </p>
         </div>
-        <PhotoPlaceholder label="A equipa e as instalações da cooperativa" className="aspect-[4/3] w-full" />
+        <Photo src="/images/apicultores-grupo.jpg" alt="Grupo de apicultores com fato de proteção a observar um quadro de favo" className="aspect-[4/3] w-full" />
       </section>
 
       <section className="bg-amber-50/60">
