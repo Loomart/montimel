@@ -82,58 +82,79 @@ ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
+
+-- Helper: is the current user an admin?
+-- SECURITY DEFINER lets it read profiles without going through RLS, which avoids
+-- the "infinite recursion detected in policy" error that happens when a policy
+-- on profiles queries profiles itself.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'
+  );
+$$;
 
 -- 4. POLICIES (Security Rules)
 
--- Profiles: Users can read/update their own profile, Admins can manage all
-CREATE POLICY "Users can view own profile" 
+-- Profiles: users read/update their own profile, admins manage all
+CREATE POLICY "Users can view own profile"
 ON profiles FOR SELECT USING (auth.uid() = id);
 
-CREATE POLICY "Users can update own profile" 
-ON profiles FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Users can update own profile"
+ON profiles FOR UPDATE USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
 
-CREATE POLICY "Admins can manage profiles" 
-ON profiles FOR ALL USING (
-  (SELECT role FROM profiles WHERE id = auth.uid()) = 'admin'
-);
+CREATE POLICY "Admins can manage profiles"
+ON profiles FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
 
--- Categories: Public read
-CREATE POLICY "Public categories are viewable by everyone" 
-ON categories FOR SELECT USING (true);
+-- Users may only change their own contact fields, never role or email.
+-- Without this, any user could promote themselves to admin.
+REVOKE UPDATE ON profiles FROM authenticated, anon;
+GRANT UPDATE (full_name, phone, address) ON profiles TO authenticated;
 
--- Products: Everyone can view, only Admins can edit
-CREATE POLICY "Public products are viewable by everyone" 
-ON products FOR SELECT USING (true);
+-- Categories: public read of active ones, admin write
+CREATE POLICY "Active categories are viewable by everyone"
+ON categories FOR SELECT USING (is_active OR public.is_admin());
 
-CREATE POLICY "Admin can manage products" 
-ON products FOR ALL USING (
-  (SELECT role FROM profiles WHERE id = auth.uid()) = 'admin'
-);
+CREATE POLICY "Admin can manage categories"
+ON categories FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
 
--- Orders: Users can only see their own orders, Admins see all
-CREATE POLICY "Users can view own orders" 
+-- Products: public read of active ones, admin write
+CREATE POLICY "Active products are viewable by everyone"
+ON products FOR SELECT USING (is_active OR public.is_admin());
+
+CREATE POLICY "Admin can manage products"
+ON products FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+-- Orders: users see their own orders, admins manage all.
+-- Orders are created on the server (checkout flow), not directly by the browser.
+CREATE POLICY "Users can view own orders"
 ON orders FOR SELECT USING (auth.uid() = user_id);
 
-CREATE POLICY "Admins can manage all orders" 
-ON orders FOR ALL USING (
-  (SELECT role FROM profiles WHERE id = auth.uid()) = 'admin'
-);
+CREATE POLICY "Admins can manage all orders"
+ON orders FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
 
--- Order Items: Users can view items for their own orders
-CREATE POLICY "Users can view own order items" 
+-- Order items: users see items of their own orders, admins manage all
+CREATE POLICY "Users can view own order items"
 ON order_items FOR SELECT USING (
   EXISTS (SELECT 1 FROM orders WHERE orders.id = order_items.order_id AND orders.user_id = auth.uid())
 );
 
--- Site Settings: Public read, Admin write
-CREATE POLICY "Settings are public" 
+CREATE POLICY "Admins can manage order items"
+ON order_items FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+-- Site settings: public read, admin write
+CREATE POLICY "Settings are public"
 ON site_settings FOR SELECT USING (true);
 
-CREATE POLICY "Admin can update settings" 
-ON site_settings FOR ALL USING (
-  (SELECT role FROM profiles WHERE id = auth.uid()) = 'admin'
-);
+CREATE POLICY "Admin can update settings"
+ON site_settings FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
 
 -- 5. INDEXES for performance
 CREATE INDEX idx_products_category ON products(category_id);
@@ -143,11 +164,17 @@ CREATE INDEX idx_orders_created_at ON orders(created_at);
 -- 6. AUTOMATIC PROFILE CREATION TRIGGER
 -- Trigger to create a profile when a new user signs up
 CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$BEGIN
-  INSERT INTO public.profiles (id, email, role)
-  VALUES (new.id, new.email, 'customer');
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, full_name, role)
+  VALUES (new.id, new.email, new.raw_user_meta_data->>'full_name', 'customer');
   RETURN new;
-END;$$ LANGUAGE plpgsql SECURITY DEFINER;
+END;
+$$;
 
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
