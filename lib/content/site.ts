@@ -13,9 +13,9 @@ export const site = {
     'A Montimel junta os apicultores do Alto Tâmega para recolher, cuidar e enfrascar o seu mel, levando-o do campo à sua mesa com origem garantida.',
   contact: {
     email: 'montimelcrl@sapo.pt',
-    phone: '276 346 440',
+    phone: '+351 276 346 440',
     address: ['Av. Dr. Manuel Chaves Sobrinho de Morais, 21', 'Valpaços', 'Portugal'],
-    mapUrl: 'https://maps.app.goo.gl/N17xJ3uXzcUYV36z7',
+    mapUrl: 'https://maps.app.goo.gl/rY68Mrf2Np4ytP3j7',
   },
 }
 

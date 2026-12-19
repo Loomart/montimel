@@ -9,7 +9,7 @@ export default function ContactPage() {
   const { contact } = site
   const items = [
     { icon: MapPin, label: 'Morada', value: contact.address.join(', '), href: contact.mapUrl },
-    { icon: Phone, label: 'Telefone', value: contact.phone, href: `tel:+351${contact.phone.replace(/\s/g, '')}` },
+    { icon: Phone, label: 'Telefone', value: contact.phone, href: `tel:${contact.phone.replace(/\s/g, '')}` },
     { icon: Mail, label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
   ]
 
